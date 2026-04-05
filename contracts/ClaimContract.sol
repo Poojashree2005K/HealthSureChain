@@ -27,6 +27,39 @@ contract ClaimContract {
     IHospitalRegistry public hospitalRegistry;
     IUserRegistry     public userRegistry;
 
+    // ================================================================
+    // PRE-AUTHORIZATION
+    // ================================================================
+    struct PreAuth {
+        uint256 preAuthId;
+        address patientAddress;
+        address hospitalAddress;
+        string  patientName;
+        string  hospitalName;
+        string  proposedTreatment;
+        string  diagnosis;
+        uint256 estimatedAmount;
+        uint256 approvedAmount;      // set by insurer on approval
+        string  status;              // Requested | Approved | Rejected | Used | Expired
+        string  rejectionReason;
+        uint256 requestedOn;
+        uint256 decidedOn;
+        uint256 validUntil;          // pre-auth expires after 30 days
+    }
+
+    uint256 public preAuthCount;
+    mapping(uint256 => PreAuth)       public preAuths;
+    mapping(address => uint256[])     public patientPreAuths;
+    mapping(address => uint256[])     public hospitalPreAuths;
+    uint256[] public allPreAuthIds;
+
+    event PreAuthRequested(uint256 preAuthId, address patient, address hospital, uint256 estimatedAmount);
+    event PreAuthApproved(uint256 preAuthId, address patient, uint256 approvedAmount);
+    event PreAuthRejected(uint256 preAuthId, string reason);
+
+    // ================================================================
+    // CLAIM
+    // ================================================================
     struct Claim {
         uint256 claimId;
         address patientAddress;
@@ -44,6 +77,7 @@ contract ClaimContract {
         string  ipfsCID;
         string  status;
         string  rejectionReason;
+        uint256 preAuthId;           // 0 = no pre-auth linked
         uint256 submittedOn;
         uint256 confirmedOn;
         uint256 settledOn;
@@ -89,6 +123,85 @@ contract ClaimContract {
         userRegistry     = IUserRegistry(_userRegistry);
     }
 
+    // ================================================================
+    // PRE-AUTH FUNCTIONS
+    // ================================================================
+
+    /// @notice Hospital requests pre-authorization before patient admission
+    function requestPreAuth(
+        address patientAddress,
+        string memory proposedTreatment,
+        string memory diagnosis,
+        uint256 estimatedAmount
+    ) public onlyApprovedHospital {
+        require(userRegistry.checkPatientRegistered(patientAddress),  "Patient not registered!");
+        require(userRegistry.checkPatientApproved(patientAddress),    "Patient KYC not approved!");
+        require(policyContract.hasSubscription(patientAddress),       "Patient has no active policy!");
+        require(estimatedAmount > 0,                                  "Estimated amount must be > 0!");
+        require(bytes(proposedTreatment).length > 0,                  "Treatment name required!");
+        require(bytes(diagnosis).length > 0,                          "Diagnosis required!");
+
+        string memory patientName  = userRegistry.getPatientName(patientAddress);
+        string memory hospitalName = hospitalRegistry.getHospitalName(msg.sender);
+
+        preAuthCount++;
+        preAuths[preAuthCount] = PreAuth({
+            preAuthId:         preAuthCount,
+            patientAddress:    patientAddress,
+            hospitalAddress:   msg.sender,
+            patientName:       patientName,
+            hospitalName:      hospitalName,
+            proposedTreatment: proposedTreatment,
+            diagnosis:         diagnosis,
+            estimatedAmount:   estimatedAmount,
+            approvedAmount:    0,
+            status:            "Requested",
+            rejectionReason:   "",
+            requestedOn:       block.timestamp,
+            decidedOn:         0,
+            validUntil:        block.timestamp + 30 days
+        });
+
+        allPreAuthIds.push(preAuthCount);
+        patientPreAuths[patientAddress].push(preAuthCount);
+        hospitalPreAuths[msg.sender].push(preAuthCount);
+
+        emit PreAuthRequested(preAuthCount, patientAddress, msg.sender, estimatedAmount);
+    }
+
+    /// @notice Insurer approves pre-auth and sets the approved amount
+    function approvePreAuth(uint256 preAuthId, uint256 approvedAmount) public onlyInsurer {
+        PreAuth storage pa = preAuths[preAuthId];
+        require(pa.preAuthId != 0,                                                          "Pre-auth not found!");
+        require(keccak256(bytes(pa.status)) == keccak256(bytes("Requested")),               "Pre-auth not in Requested state!");
+        require(approvedAmount > 0,                                                         "Approved amount must be > 0!");
+        require(block.timestamp <= pa.validUntil,                                           "Pre-auth request has expired!");
+
+        pa.status         = "Approved";
+        pa.approvedAmount = approvedAmount;
+        pa.decidedOn      = block.timestamp;
+
+        emit PreAuthApproved(preAuthId, pa.patientAddress, approvedAmount);
+    }
+
+    /// @notice Insurer rejects pre-auth with a reason
+    function rejectPreAuth(uint256 preAuthId, string memory reason) public onlyInsurer {
+        PreAuth storage pa = preAuths[preAuthId];
+        require(pa.preAuthId != 0,                                                          "Pre-auth not found!");
+        require(keccak256(bytes(pa.status)) == keccak256(bytes("Requested")),               "Pre-auth not in Requested state!");
+        require(bytes(reason).length > 0,                                                   "Rejection reason required!");
+
+        pa.status          = "Rejected";
+        pa.rejectionReason = reason;
+        pa.decidedOn       = block.timestamp;
+
+        emit PreAuthRejected(preAuthId, reason);
+    }
+
+    // ================================================================
+    // CLAIM FUNCTIONS
+    // ================================================================
+
     function submitClaim(
         address patientAddress,
         string memory treatmentName,
@@ -97,6 +210,40 @@ contract ClaimContract {
         uint256 claimAmount,
         string memory ipfsCID
     ) public onlyApprovedHospital {
+        _submitClaimInternal(patientAddress, treatmentName, treatmentDate, description, claimAmount, ipfsCID, 0);
+    }
+
+    /// @notice Submit claim linked to an approved pre-authorization
+    function submitClaimWithPreAuth(
+        address patientAddress,
+        string memory treatmentName,
+        string memory treatmentDate,
+        string memory description,
+        uint256 claimAmount,
+        string memory ipfsCID,
+        uint256 preAuthId
+    ) public onlyApprovedHospital {
+        PreAuth storage pa = preAuths[preAuthId];
+        require(pa.preAuthId != 0,                                                              "Pre-auth not found!");
+        require(keccak256(bytes(pa.status)) == keccak256(bytes("Approved")),                    "Pre-auth not approved!");
+        require(pa.patientAddress == patientAddress,                                            "Pre-auth patient mismatch!");
+        require(pa.hospitalAddress == msg.sender,                                               "Pre-auth hospital mismatch!");
+        require(block.timestamp <= pa.validUntil,                                               "Pre-auth has expired!");
+        require(claimAmount <= pa.approvedAmount,                                               "Claim exceeds pre-approved amount!");
+
+        pa.status = "Used";
+        _submitClaimInternal(patientAddress, treatmentName, treatmentDate, description, claimAmount, ipfsCID, preAuthId);
+    }
+
+    function _submitClaimInternal(
+        address patientAddress,
+        string memory treatmentName,
+        string memory treatmentDate,
+        string memory description,
+        uint256 claimAmount,
+        string memory ipfsCID,
+        uint256 preAuthId
+    ) internal {
         require(userRegistry.checkPatientRegistered(patientAddress),  "Patient not registered!");
         require(userRegistry.checkPatientApproved(patientAddress),    "Patient KYC not approved!");
         require(policyContract.hasSubscription(patientAddress),       "Patient has no active policy!");
@@ -110,10 +257,8 @@ contract ClaimContract {
 
         string memory patientName  = userRegistry.getPatientName(patientAddress);
         string memory hospitalName = hospitalRegistry.getHospitalName(msg.sender);
-
-        // Pull actual policyId and policyName from subscription
-        uint256 policyId       = policyContract.getPolicyIdForPatient(patientAddress);
-        string memory policyName = policyContract.getPolicyNameForPatient(patientAddress);
+        uint256 policyId           = policyContract.getPolicyIdForPatient(patientAddress);
+        string memory policyName   = policyContract.getPolicyNameForPatient(patientAddress);
 
         claimCount++;
         claims[claimCount] = Claim({
@@ -133,6 +278,7 @@ contract ClaimContract {
             ipfsCID:         ipfsCID,
             status:          "AwaitingConfirmation",
             rejectionReason: "",
+            preAuthId:       preAuthId,
             submittedOn:     block.timestamp,
             confirmedOn:     0,
             settledOn:       0
@@ -204,16 +350,38 @@ contract ClaimContract {
         emit FundsWithdrawn(msg.sender, amount);
     }
 
-    function getContractBalance() public view returns (uint256) {
-        return address(this).balance;
-    }
+    // ================================================================
+    // VIEW FUNCTIONS
+    // ================================================================
 
+    function getContractBalance() public view returns (uint256) { return address(this).balance; }
     function getClaim(uint256 claimId) public view returns (Claim memory) { return claims[claimId]; }
     function getAllClaims() public view returns (uint256[] memory) { return allClaimIds; }
     function getPatientClaims(address patient) public view returns (uint256[] memory) { return patientClaims[patient]; }
     function getHospitalClaims(address hospital) public view returns (uint256[] memory) { return hospitalClaims[hospital]; }
     function getClaimCount() public view returns (uint256) { return claimCount; }
     function checkHasPendingClaim(address patient) public view returns (bool) { return hasPendingClaim[patient]; }
+
+    function getPreAuth(uint256 preAuthId) public view returns (PreAuth memory) { return preAuths[preAuthId]; }
+    function getAllPreAuths() public view returns (uint256[] memory) { return allPreAuthIds; }
+    function getPatientPreAuths(address patient) public view returns (uint256[] memory) { return patientPreAuths[patient]; }
+    function getHospitalPreAuths(address hospital) public view returns (uint256[] memory) { return hospitalPreAuths[hospital]; }
+    function getPreAuthCount() public view returns (uint256) { return preAuthCount; }
+
+    function getPreAuthsByStatus(string memory status) public view returns (uint256[] memory) {
+        uint256 count = 0;
+        for (uint256 i = 0; i < allPreAuthIds.length; i++) {
+            if (keccak256(bytes(preAuths[allPreAuthIds[i]].status)) == keccak256(bytes(status))) count++;
+        }
+        uint256[] memory result = new uint256[](count);
+        uint256 index = 0;
+        for (uint256 i = 0; i < allPreAuthIds.length; i++) {
+            if (keccak256(bytes(preAuths[allPreAuthIds[i]].status)) == keccak256(bytes(status))) {
+                result[index++] = allPreAuthIds[i];
+            }
+        }
+        return result;
+    }
 
     function getClaimsByStatus(string memory status) public view returns (uint256[] memory) {
         uint256 count = 0;

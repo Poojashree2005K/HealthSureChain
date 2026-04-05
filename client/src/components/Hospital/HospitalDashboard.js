@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import HospitalRegistry from "../../contracts/HospitalRegistry.json";
 import ClaimContract    from "../../contracts/ClaimContract.json";
 
-const CONTRACT_ADDRESS       = "0xD379aacA4167c27038ad8579782c7D8bc60d662D";
-const CLAIM_CONTRACT_ADDRESS = "0xE84B25aAeE6Bd9efeD250f2327F1Ec47ed44d40e";
+const CONTRACT_ADDRESS       = "0xfb3c761214486e592050EECD9437840391374624";
+const CLAIM_CONTRACT_ADDRESS = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
 
 function HospitalDashboard({ account, web3 }) {
   const navigate = useNavigate();
@@ -148,7 +148,7 @@ function HospitalDashboard({ account, web3 }) {
         <div style={S.actionsGrid}>
           <div style={S.actionCard} onClick={() => navigate("/hospital/submit-claim")}>
             <div style={S.actionIconWrap}>
-              <div style={{ ...S.actionIcon, background: "#fff3e0", color: "#e65100" }}>⚠️</div>
+              <div style={{ ...S.actionIcon, background: "#fff3e0", color: "#e65100" }}>!️</div>
             </div>
             <div style={S.actionBody}>
               <div style={S.actionTitle}>Submit New Claim</div>
@@ -158,7 +158,7 @@ function HospitalDashboard({ account, web3 }) {
           </div>
           <div style={S.actionCard} onClick={() => navigate("/hospital/claims")}>
             <div style={S.actionIconWrap}>
-              <div style={{ ...S.actionIcon, background: "#e3f2fd", color: "#1565c0" }}>✓</div>
+              <div style={{ ...S.actionIcon, background: "#e3f2fd", color: "#1565c0" }}>OK</div>
             </div>
             <div style={S.actionBody}>
               <div style={S.actionTitle}>View All Claims</div>
@@ -168,13 +168,33 @@ function HospitalDashboard({ account, web3 }) {
           </div>
           <div style={S.actionCard} onClick={() => navigate("/hospital/check-eligibility")}>
             <div style={S.actionIconWrap}>
-              <div style={{ ...S.actionIcon, background: "#e8f5e9", color: "#2e7d32" }}>✔</div>
+              <div style={{ ...S.actionIcon, background: "#e8f5e9", color: "#2e7d32" }}>OK</div>
             </div>
             <div style={S.actionBody}>
               <div style={S.actionTitle}>Check Patient Eligibility</div>
               <div style={S.actionDesc}>Verify a patient's insurance coverage before treatment</div>
             </div>
             <button style={{ ...S.actionBtn, background: "#2e7d32" }}>Check Now →</button>
+          </div>
+          <div style={S.actionCard} onClick={() => navigate("/hospital/request-preauth")}>
+            <div style={S.actionIconWrap}>
+              <div style={{ ...S.actionIcon, background: "#fce4ec", color: "#c62828" }}></div>
+            </div>
+            <div style={S.actionBody}>
+              <div style={S.actionTitle}>Request Pre-Authorization</div>
+              <div style={S.actionDesc}>Submit a pre-auth request before patient admission and get insurer approval on-chain</div>
+            </div>
+            <button style={{ ...S.actionBtn, background: "#c62828" }}>Request Pre-Auth →</button>
+          </div>
+          <div style={S.actionCard} onClick={() => navigate("/hospital/pre-auths")}>
+            <div style={S.actionIconWrap}>
+              <div style={{ ...S.actionIcon, background: "#f3e5f5", color: "#6a1b9a" }}>List</div>
+            </div>
+            <div style={S.actionBody}>
+              <div style={S.actionTitle}>My Pre-Authorizations</div>
+              <div style={S.actionDesc}>Track all pre-auth requests and use approved ones to submit claims</div>
+            </div>
+            <button style={{ ...S.actionBtn, background: "#6a1b9a" }}>View Pre-Auths →</button>
           </div>
         </div>
 
@@ -305,7 +325,7 @@ const S = {
 
   // ACTIONS
   sectionLabel: { fontSize: "12px", fontWeight: "800", color: "#7a8aa8", textTransform: "uppercase", letterSpacing: "1px", marginBottom: "14px" },
-  actionsGrid: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "16px", marginBottom: "36px" },
+  actionsGrid: { display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "16px", marginBottom: "36px" },
   actionCard: { background: "#fff", border: "1px solid #dde3ef", borderRadius: "12px", padding: "24px", display: "flex", alignItems: "center", gap: "18px", cursor: "pointer", boxShadow: "0 2px 10px rgba(0,0,0,0.04)", transition: "box-shadow 0.2s" },
   actionIconWrap: { flexShrink: 0 },
   actionIcon: { width: "44px", height: "44px", borderRadius: "10px", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "20px", fontWeight: "900" },

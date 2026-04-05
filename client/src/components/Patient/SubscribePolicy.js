@@ -8,9 +8,9 @@ import UserRegistry from "../../contracts/UserRegistry.json";
 
 
 
-const POLICY_CONTRACT_ADDRESS = "0x888C72Bd841cc9B61d1d07A07b244dad70ACA057";
+const POLICY_CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
 
-const USER_REGISTRY_ADDRESS   = "0xfAb58c1c5B6486aBb2324270948581D4E4C8322D";
+const USER_REGISTRY_ADDRESS   = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
 
 
 
@@ -156,7 +156,7 @@ function SubscribePolicy({ account, web3 }) {
 
           <div style={{ ...S.stateIconCircle, background: "#e8f5e9" }}>
 
-            <span style={{ color: "#2e7d32", fontSize: "28px" }}>✓</span>
+            <span style={{ color: "#2e7d32", fontSize: "28px" }}>OK</span>
 
           </div>
 
@@ -190,7 +190,7 @@ function SubscribePolicy({ account, web3 }) {
 
           <div style={{ ...S.stateIconCircle, background: "#fff8e1" }}>
 
-            <span style={{ color: "#e65100", fontSize: "28px" }}>⏳</span>
+            <span style={{ color: "#e65100", fontSize: "28px" }}>Loading</span>
 
           </div>
 
@@ -276,7 +276,7 @@ function SubscribePolicy({ account, web3 }) {
 
           <div style={S.alertGreen}>
 
-            <div style={S.alertIconGreen}>✓</div>
+            <div style={S.alertIconGreen}>OK</div>
 
             <span>{success}</span>
 

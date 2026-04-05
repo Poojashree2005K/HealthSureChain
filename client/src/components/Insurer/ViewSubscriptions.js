@@ -8,9 +8,9 @@ import PolicyContract from "../../contracts/PolicyContract.json";
 
 
 
-const USER_REGISTRY_ADDRESS   = "0xfAb58c1c5B6486aBb2324270948581D4E4C8322D";
+const USER_REGISTRY_ADDRESS   = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
 
-const POLICY_CONTRACT_ADDRESS = "0x888C72Bd841cc9B61d1d07A07b244dad70ACA057";
+const POLICY_CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
 
 
 
@@ -70,6 +70,15 @@ function ViewSubscriptions({ account, web3 }) {
 
             if (sub && Number(sub.premiumAmount) > 0) {
 
+              // fetch policy to get copay + deductible (not stored on subscription)
+              let copayPercent = "0";
+              let deductible   = "0";
+              try {
+                const policy   = await policyContract.methods.getPolicy(sub.policyId).call();
+                copayPercent   = policy.copayPercentage != null ? policy.copayPercentage.toString() : "0";
+                deductible     = policy.deductible      != null ? policy.deductible.toString()      : "0";
+              } catch (_) {}
+
               list.push({
 
                 patientId: patient.patientId, patientName: patient.name,
@@ -80,9 +89,9 @@ function ViewSubscriptions({ account, web3 }) {
 
                 policyId: sub.policyId, policyName: sub.policyName,
 
-                premiumAmount: sub.premiumAmount, copayPercent: sub.copayPercentage,
+                premiumAmount: sub.premiumAmount, copayPercent,
 
-                deductible: sub.deductible, waitingPeriod: "N/A",
+                deductible, waitingPeriod: "N/A",
 
                 totalPaid: sub.totalPaid, startDate: sub.startDate,
 
@@ -496,9 +505,9 @@ function ViewSubscriptions({ account, web3 }) {
 
                         <td className="vs-td blue">{formatETH(s.premiumAmount)} ETH</td>
 
-                        <td className="vs-td blue">{s.copayPercent.toString()}%</td>
+                        <td className="vs-td blue">{s.copayPercent ?? "0"}%</td>
 
-                        <td className="vs-td">{formatETH(s.deductible)} ETH</td>
+                        <td className="vs-td">{s.deductible ? formatETH(s.deductible) : "0.0000"} ETH</td>
 
                         <td className="vs-td green">{formatETH(s.totalPaid)} ETH</td>
 
@@ -546,7 +555,7 @@ function ViewSubscriptions({ account, web3 }) {
 
                 </div>
 
-                <button className="vs-close-btn" onClick={() => setShowHistory(false)}>✕</button>
+                <button className="vs-close-btn" onClick={() => setShowHistory(false)}>X</button>
 
               </div>
 

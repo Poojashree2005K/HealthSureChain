@@ -10,11 +10,11 @@ import ClaimContract  from "../../contracts/ClaimContract.json";
 
 
 
-const USER_REGISTRY_ADDRESS   = "0xfAb58c1c5B6486aBb2324270948581D4E4C8322D";
+const USER_REGISTRY_ADDRESS   = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
 
-const POLICY_CONTRACT_ADDRESS = "0x888C72Bd841cc9B61d1d07A07b244dad70ACA057";
+const POLICY_CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
 
-const CLAIM_CONTRACT_ADDRESS  = "0xE84B25aAeE6Bd9efeD250f2327F1Ec47ed44d40e";
+const CLAIM_CONTRACT_ADDRESS  = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
 
 
 
@@ -411,7 +411,7 @@ function PatientDashboard({ account, web3 }) {
 
           <div style={S.successBanner}>
 
-            <div style={S.bannerIconGreen}>✓</div>{success}
+            <div style={S.bannerIconGreen}>OK</div>{success}
 
           </div>
 
@@ -470,6 +470,8 @@ function PatientDashboard({ account, web3 }) {
             <div style={S.cardBody}>
 
               {[
+
+                ["Member ID",  patient.memberIdHash ? patient.memberIdHash.slice(0,10) + "..." + patient.memberIdHash.slice(-8) : "—"],
 
                 ["Name",     patient.name],
 

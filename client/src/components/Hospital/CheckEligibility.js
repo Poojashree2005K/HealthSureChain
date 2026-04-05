@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import PolicyContract from "../../contracts/PolicyContract.json";
 
-const POLICY_CONTRACT_ADDRESS = "0x888C72Bd841cc9B61d1d07A07b244dad70ACA057";
+const POLICY_CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
 
 function CheckEligibility({ web3 }) {
   const [patientAddress, setPatientAddress] = useState("");
@@ -112,7 +112,7 @@ function CheckEligibility({ web3 }) {
           {eligibility && (
             <div className="result-card">
               <div className={`result-header ${eligibility.isEligible ? "eligible" : "not-eligible"}`}>
-                <div className="result-icon">{eligibility.isEligible ? "✅" : "❌"}</div>
+                <div className="result-icon">{eligibility.isEligible ? "OK" : "X"}</div>
                 <div className={`result-text ${eligibility.isEligible ? "eligible" : "not-eligible"}`}>
                   <h2>{eligibility.isEligible ? "Patient is Eligible" : "Patient Not Eligible"}</h2>
                   <p>{eligibility.message}</p>
@@ -137,7 +137,7 @@ function CheckEligibility({ web3 }) {
                   <div className="detail-value">
                     {eligibility.deductible} ETH
                     {eligibility.deductibleMet && (
-                      <span style={{ color: "#22C55E", marginLeft: "0.5rem" }}>✓ Met</span>
+                      <span style={{ color: "#22C55E", marginLeft: "0.5rem" }}>OK Met</span>
                     )}
                   </div>
                 </div>

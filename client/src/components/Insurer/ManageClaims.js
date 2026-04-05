@@ -2,7 +2,31 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ClaimContract from "../../contracts/ClaimContract.json";
 
-const CLAIM_CONTRACT_ADDRESS = "0xE84B25aAeE6Bd9efeD250f2327F1Ec47ed44d40e";
+const CLAIM_CONTRACT_ADDRESS = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
+const PINATA_API_KEY    = "58ef12624062ff40de68";
+const PINATA_SECRET_KEY = "e0f01efdc5f42b628feab15e89cbfa32cdc32b6320e0046b7274629ea8b06922";
+
+// Fetch a CID from Pinata with auth, fallback to public gateways, open as blob URL
+async function openIPFSDocument(cid) {
+  const gateways = [
+    { url: `https://gateway.pinata.cloud/ipfs/${cid}`, headers: { pinata_api_key: PINATA_API_KEY, pinata_secret_api_key: PINATA_SECRET_KEY } },
+    { url: `https://ipfs.io/ipfs/${cid}`,              headers: {} },
+    { url: `https://cloudflare-ipfs.com/ipfs/${cid}`,  headers: {} },
+    { url: `https://dweb.link/ipfs/${cid}`,            headers: {} },
+  ];
+  for (const gw of gateways) {
+    try {
+      const res = await fetch(gw.url, { headers: gw.headers });
+      if (!res.ok) continue;
+      const blob    = await res.blob();
+      if (blob.size < 100) continue;
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, "_blank");
+      return;
+    } catch (_) { continue; }
+  }
+  alert("Could not load document. Check your internet connection or try again.");
+}
 
 function fuzzyContains(text, word) {
   if (!word || word.length < 2) return false;
@@ -188,15 +212,24 @@ function ManageClaims({ account, web3 }) {
           console.warn("PDF processing failed:", pdfErr.message);
         }
 
-      } else {
+      } else if (fileType.includes("image") || /\.(jpg|jpeg|png|bmp|webp|tiff?)$/i.test(fileName)) {
         // ── Image (JPG, PNG, BMP, WEBP) — Tesseract OCR ──────────
-        const { createWorker } = await import("tesseract.js");
-        const worker = await createWorker("eng", 1, {
-          logger: m => { if (m.status === "recognizing text") setOcrProgress(Math.round(m.progress * 100)); }
-        });
-        const { data } = await worker.recognize(docFile);
-        text = data.text;
-        await worker.terminate();
+        try {
+          const { createWorker } = await import("tesseract.js");
+          const worker = await createWorker("eng", 1, {
+            logger: m => { if (m.status === "recognizing text") setOcrProgress(Math.round(m.progress * 100)); }
+          });
+          const { data } = await worker.recognize(docFile);
+          text = data.text;
+          await worker.terminate();
+        } catch (ocrErr) {
+          console.warn("Tesseract OCR failed:", ocrErr.message);
+          text = "";
+        }
+      } else {
+        // ── Unknown file type (JSON, XML, etc.) — try reading as text ──
+        try { text = await docFile.text(); } catch (_) { text = ""; }
+        setOcrProgress(100);
       }
       const tl = text.toLowerCase();
 
@@ -280,13 +313,12 @@ function ManageClaims({ account, web3 }) {
       }
     } catch (err) { console.error("Verification error:", err); }
     setVerificationResults({...r});
-    setVerifying(false);
-  };
+    setVerifying(false);  };
 
   const formatDate  = (ts) => ts==="0"||ts===0?"—":new Date(Number(ts)*1000).toLocaleDateString("en-IN",{day:"2-digit",month:"short",year:"numeric"});
   const formatETH   = (wei) => parseFloat(web3.utils.fromWei(wei.toString(),"ether")).toFixed(4);
   const getOverall  = (r) => { if(!r) return "pending"; const v=Object.values(r); if(v.some(x=>x.status==="fail")) return "fail"; if(v.every(x=>x.status==="pass")) return "pass"; return "warning"; };
-  const sIcon       = (s) => s==="pass"?"✓":s==="fail"?"✗":s==="warning"?"!":"…";
+  const sIcon       = (s) => s==="pass"?"OK":s==="fail"?"X":s==="warning"?"!":"…";
   const sColor      = (s) => s==="pass"?"#2e7d32":s==="fail"?"#c62828":s==="warning"?"#e65100":"#7a8aa8";
   const sBg         = (s) => s==="pass"?"#e8f5e9":s==="fail"?"#ffebee":s==="warning"?"#fff8e1":"#f4f7fc";
   const sBorder     = (s) => s==="pass"?"#a5d6a7":s==="fail"?"#ef9a9a":s==="warning"?"#ffe082":"#dde3ef";
@@ -482,7 +514,7 @@ function ManageClaims({ account, web3 }) {
             <div className="mc-modal" onClick={e => e.stopPropagation()}>
               <div className="mc-modal-header">
                 <div className="mc-modal-title">Claim #{selected.claimId.toString()}</div>
-                <button className="mc-close-btn" onClick={() => setSelected(null)}>✖</button>
+                <button className="mc-close-btn" onClick={() => setSelected(null)}>X</button>
               </div>
               <div className="mc-modal-body">
 
@@ -553,7 +585,7 @@ function ManageClaims({ account, web3 }) {
                       </div>
                       <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"4px",fontSize:"11px"}}>
                         {Object.entries(ipfsMeta.verificationStatus.checks||{}).map(([key,val]) => (
-                          <div key={key} style={{color:val?"#2e7d32":"#c62828"}}>{val?"✅":"❌"} {key.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase())}</div>
+                          <div key={key} style={{color:val?"#2e7d32":"#c62828"}}>{val?"OK":"X"} {key.replace(/([A-Z])/g," $1").replace(/^./,s=>s.toUpperCase())}</div>
                         ))}
                       </div>
                     </div>
@@ -564,7 +596,7 @@ function ManageClaims({ account, web3 }) {
                   <>
                     <div className="mc-sec-title">Fraud Flags at Submission</div>
                     <div style={{background:"#fff5f5",border:"2px solid #fc8181",borderRadius:8,padding:"12px 14px",marginBottom:10}}>
-                      <div style={{fontSize:"12px",fontWeight:"700",color:"#dc2626",marginBottom:8}}>🚨 {ipfsMeta.fraudFlags.length} flag(s) raised at submission time</div>
+                      <div style={{fontSize:"12px",fontWeight:"700",color:"#dc2626",marginBottom:8}}>Alert {ipfsMeta.fraudFlags.length} flag(s) raised at submission time</div>
                       {ipfsMeta.fraudFlags.map((f,i) => (
                         <div key={i} style={{display:"flex",gap:"8px",padding:"6px 8px",marginBottom:4,borderRadius:5,background:f.level==="high"?"#fee2e2":f.level==="medium"?"#fef3c7":"#fefcbf",borderLeft:`3px solid ${f.level==="high"?"#ef4444":"#d97706"}`}}>
                           <span style={{fontSize:"10px",fontWeight:700,color:f.level==="high"?"#dc2626":"#b45309",textTransform:"uppercase",flexShrink:0}}>{f.level}</span>
@@ -577,9 +609,45 @@ function ManageClaims({ account, web3 }) {
                 )}
 
                 {selected.ipfsCID && (
-                  <a href={"https://gateway.pinata.cloud/ipfs/" + selected.ipfsCID} target="_blank" rel="noreferrer" className="mc-ipfs-link">
-                    📄 View IPFS Documents
-                  </a>
+                  <div style={{marginTop:14}}>
+                    <div style={{fontSize:"11px",fontWeight:"800",color:"#5a6a88",textTransform:"uppercase",letterSpacing:"0.8px",marginBottom:8}}>View IPFS Document</div>
+                    <button
+                      style={{width:"100%",background:"#1565c0",color:"#fff",border:"none",padding:"11px",borderRadius:"8px",fontSize:"13px",fontWeight:"700",cursor:"pointer",fontFamily:"inherit"}}
+                      onClick={async () => {
+                        const cid = selected.ipfsCID;
+                        // Try authenticated Pinata first, then public gateways
+                        const attempts = [
+                          () => fetch(`https://gateway.pinata.cloud/ipfs/${cid}`, {
+                            headers: {
+                              "pinata_api_key":        "58ef12624062ff40de68",
+                              "pinata_secret_api_key": "e0f01efdc5f42b628feab15e89cbfa32cdc32b6320e0046b7274629ea8b06922",
+                            }
+                          }),
+                          () => fetch(`https://ipfs.io/ipfs/${cid}`),
+                          () => fetch(`https://cloudflare-ipfs.com/ipfs/${cid}`),
+                          () => fetch(`https://dweb.link/ipfs/${cid}`),
+                        ];
+                        for (const attempt of attempts) {
+                          try {
+                            const res = await attempt();
+                            if (!res.ok) continue;
+                            const blob = await res.blob();
+                            if (blob.size < 100) continue;
+                            const url = URL.createObjectURL(blob);
+                            window.open(url, "_blank");
+                            return;
+                          } catch (_) { continue; }
+                        }
+                        // Last resort — just open the CID directly in browser
+                        window.open(`https://ipfs.io/ipfs/${cid}`, "_blank");
+                      }}
+                    >
+                      Doc View IPFS Document
+                    </button>
+                    <div style={{fontSize:"10px",color:"#9aabb8",marginTop:6,textAlign:"center"}}>
+                      CID: {selected.ipfsCID.slice(0,20)}...
+                    </div>
+                  </div>
                 )}
 
                 {selected.status === "Pending" && (
@@ -591,7 +659,7 @@ function ManageClaims({ account, web3 }) {
                       </div>
                       {verificationResults && verifyClaimId?.toString()===selected.claimId?.toString() && (
                         <span style={{fontSize:"11px",fontWeight:"700",padding:"4px 10px",borderRadius:20,background:getOverall(verificationResults)==="pass"?"#e8f5e9":getOverall(verificationResults)==="fail"?"#ffebee":"#fff8e1",color:getOverall(verificationResults)==="pass"?"#2e7d32":getOverall(verificationResults)==="fail"?"#c62828":"#e65100",border:`1px solid ${getOverall(verificationResults)==="pass"?"#a5d6a7":getOverall(verificationResults)==="fail"?"#ef9a9a":"#ffe082"}`}}>
-                          {getOverall(verificationResults)==="pass"?"✓ All Verified":getOverall(verificationResults)==="fail"?"✗ Failed":"⚠️ Manual Review"}
+                          {getOverall(verificationResults)==="pass"?"OK All Verified":getOverall(verificationResults)==="fail"?"X Failed":"!️ Manual Review"}
                         </span>
                       )}
                     </div>
@@ -638,7 +706,7 @@ function ManageClaims({ account, web3 }) {
                             alert("Could not fetch document from IPFS: " + e.message);
                           }
                         }}>
-                        {verifying && verifyClaimId?.toString()===selected.claimId?.toString() ? "Verifying..." : "🔍 Verify Document from IPFS"}
+                        {verifying && verifyClaimId?.toString()===selected.claimId?.toString() ? "Verifying..." : "Search Verify Document from IPFS"}
                       </button>
                       {verifying && verifyClaimId?.toString()===selected.claimId?.toString() && (
                         <div style={{marginBottom:12}}>
@@ -682,7 +750,7 @@ function ManageClaims({ account, web3 }) {
                 {selected.status === "Pending" && !rejecting && (
                   <div className="mc-action-btns">
                     <button className="mc-approve-btn" onClick={() => handleApprove(selected.claimId)} disabled={processing}>
-                      {processing ? "Processing..." : "✅ Approve & Transfer ETH"}
+                      {processing ? "Processing..." : "OK Approve & Transfer ETH"}
                     </button>
                     <button className="mc-reject-outline" onClick={() => setRejecting(true)}>Reject</button>
                   </div>

@@ -12,6 +12,7 @@ import ManageClaims      from "./components/Insurer/ManageClaims";
 import FundManagement    from "./components/Insurer/FundManagement";
 import ManageMemberIds   from "./components/Insurer/ManageMemberIds";
 import FundPrediction    from "./components/Insurer/FundPrediction";
+import ManagePreAuths    from "./components/Insurer/ManagePreAuths";
 
 // Patient Pages
 import PatientDashboard  from "./components/Patient/PatientDashboard";
@@ -23,6 +24,8 @@ import HospitalDashboard  from "./components/Hospital/HospitalDashboard";
 import SubmitClaim        from "./components/Hospital/SubmitClaim";
 import HospitalClaims     from "./components/Hospital/HospitalClaims";
 import CheckEligibility   from "./components/Hospital/CheckEligibility";
+import RequestPreAuth     from "./components/Hospital/RequestPreAuth";
+import HospitalPreAuths   from "./components/Hospital/HospitalPreAuths";
 
 // Home
 import Home from "./components/Home";
@@ -31,9 +34,9 @@ import Home from "./components/Home";
 import UserRegistry     from "./contracts/UserRegistry.json";
 import HospitalRegistry from "./contracts/HospitalRegistry.json";
 
-const USER_REGISTRY_ADDRESS     = "0xfAb58c1c5B6486aBb2324270948581D4E4C8322D";
-const HOSPITAL_REGISTRY_ADDRESS = "0xD379aacA4167c27038ad8579782c7D8bc60d662D";
-const INSURER_ADDRESS           = "0x5a056215D5834A0E36f0A411683E1156EB68012d";
+const USER_REGISTRY_ADDRESS     = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
+const HOSPITAL_REGISTRY_ADDRESS = "0xfb3c761214486e592050EECD9437840391374624";
+const INSURER_ADDRESS           = "0xa003158186fB4ebC91291E1BaEBa0219ECCe1aD5";
 
 function App() {
   const [web3, setWeb3]       = useState(null);
@@ -104,6 +107,7 @@ function App() {
         <Route path="/insurer/fund-management"   element={role === "insurer" ? <FundManagement    account={account} web3={web3} /> : <Navigate to="/" />} />
         <Route path="/insurer/member-ids"        element={role === "insurer" ? <ManageMemberIds   account={account} web3={web3} /> : <Navigate to="/" />} />
         <Route path="/insurer/fund-prediction"   element={role === "insurer" ? <FundPrediction    account={account} web3={web3} /> : <Navigate to="/" />} />
+        <Route path="/insurer/pre-auths"         element={role === "insurer" ? <ManagePreAuths    account={account} web3={web3} /> : <Navigate to="/" />} />
 
         {/* PATIENT ROUTES */}
         <Route path="/patient/dashboard"        element={role === "patient" ? <PatientDashboard  account={account} web3={web3} /> : <Navigate to="/" />} />
@@ -115,6 +119,8 @@ function App() {
         <Route path="/hospital/submit-claim"       element={role === "hospital" ? <SubmitClaim       account={account} web3={web3} /> : <Navigate to="/" />} />
         <Route path="/hospital/claims"             element={role === "hospital" ? <HospitalClaims    account={account} web3={web3} /> : <Navigate to="/" />} />
         <Route path="/hospital/check-eligibility"  element={role === "hospital" ? <CheckEligibility  web3={web3} /> : <Navigate to="/" />} />
+        <Route path="/hospital/request-preauth"    element={role === "hospital" ? <RequestPreAuth    account={account} web3={web3} /> : <Navigate to="/" />} />
+        <Route path="/hospital/pre-auths"          element={role === "hospital" ? <HospitalPreAuths  account={account} web3={web3} /> : <Navigate to="/" />} />
 
         {/* FALLBACK */}
         <Route path="*" element={<Navigate to="/" />} />

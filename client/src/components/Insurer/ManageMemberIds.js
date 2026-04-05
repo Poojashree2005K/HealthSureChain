@@ -6,7 +6,7 @@ import UserRegistry from "../../contracts/UserRegistry.json";
 
 
 
-const USER_REGISTRY_ADDRESS = "0xfAb58c1c5B6486aBb2324270948581D4E4C8322D";
+const USER_REGISTRY_ADDRESS = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
 
 const PINATA_API_KEY    = "58ef12624062ff40de68";
 
@@ -204,7 +204,7 @@ function ManageMemberIds({ account, web3 }) {
 
 
 
-        {success && <div style={S.alertGreen}><span style={S.iconGreen}>✓</span>{success}</div>}
+        {success && <div style={S.alertGreen}><span style={S.iconGreen}>OK</span>{success}</div>}
 
         {error   && <div style={S.alertRed}><span style={S.iconRed}>!</span>{error}</div>}
 
@@ -280,7 +280,7 @@ function ManageMemberIds({ account, web3 }) {
 
                   <span style={{fontSize:"11px",color:"#2e7d32",marginTop:"4px",display:"block",fontWeight:"600"}}>
 
-                    ✓ Copy this ID and give it to the patient for registration.
+                    OK Copy this ID and give it to the patient for registration.
 
                   </span>
 
@@ -388,7 +388,7 @@ function ManageMemberIds({ account, web3 }) {
 
             <div style={S.cardHead}>
 
-              <div style={{...S.badge,background:"#2e7d32"}}>✓</div>
+              <div style={{...S.badge,background:"#2e7d32"}}>OK</div>
 
               <div><div style={S.cardTitle}>Pre-Registered This Session</div><div style={S.cardSub}>{registered.length} patient(s)</div></div>
 
@@ -406,7 +406,7 @@ function ManageMemberIds({ account, web3 }) {
 
                   <span style={{fontSize:"13px",fontWeight:"700",color:"#2e7d32",fontFamily:"monospace",letterSpacing:"1px"}}>{r.id}</span>
 
-                  <span style={{fontSize:"11px",fontWeight:"700",color:"#2e7d32",background:"#e8f5e9",padding:"3px 10px",borderRadius:"20px",border:"1px solid #a5d6a7"}}>✓ On-chain</span>
+                  <span style={{fontSize:"11px",fontWeight:"700",color:"#2e7d32",background:"#e8f5e9",padding:"3px 10px",borderRadius:"20px",border:"1px solid #a5d6a7"}}>OK On-chain</span>
 
                 </div>
 

@@ -10,7 +10,7 @@ import UserRegistry from "../../contracts/UserRegistry.json";
 
 
 
-const CONTRACT_ADDRESS = "0xfAb58c1c5B6486aBb2324270948581D4E4C8322D";
+const CONTRACT_ADDRESS = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
 
 
 
@@ -518,7 +518,7 @@ function PatientRegister({ account, web3 }) {
 
                   <div style={{ ...S.stepCircle, background: done ? "#2e7d32" : active ? "#1565c0" : "#dde3ef", color: (done || active) ? "#fff" : "#7a8aa8", boxShadow: active ? "0 0 0 4px rgba(21,101,192,0.15)" : "none" }}>
 
-                    {done ? "✓" : n}
+                    {done ? "OK" : n}
 
                   </div>
 
@@ -540,7 +540,7 @@ function PatientRegister({ account, web3 }) {
 
         {/* ALERTS */}
 
-        {message && <div style={S.alertGreen}><div style={S.alertIconGreen}>✓</div><span>{message}</span></div>}
+        {message && <div style={S.alertGreen}><div style={S.alertIconGreen}>OK</div><span>{message}</span></div>}
 
         {error   && <div style={S.alertRed}><div style={S.alertIconRed}>!</div><span>{error}</span></div>}
 
@@ -814,7 +814,7 @@ function PatientRegister({ account, web3 }) {
 
                       <img src={uploadedPhoto} alt="Aadhaar" style={S.photoImg} />
 
-                      <span style={{...S.photoCaption, color:"#2e7d32"}}>✓ Aadhaar loaded from IPFS</span>
+                      <span style={{...S.photoCaption, color:"#2e7d32"}}>OK Aadhaar loaded from IPFS</span>
 
                     </div>
 
@@ -908,7 +908,7 @@ function PatientRegister({ account, web3 }) {
 
                   <div style={{ ...S.scoreBox, background: faceMatched ? "#e8f5e9" : "#ffebee", border: `1.5px solid ${faceMatched ? "#a5d6a7" : "#ef9a9a"}` }}>
 
-                    <div style={{ fontSize: "30px", marginBottom: "6px" }}>{faceMatched ? "✓" : "✗"}</div>
+                    <div style={{ fontSize: "30px", marginBottom: "6px" }}>{faceMatched ? "OK" : "X"}</div>
 
                     <div style={{ fontSize: "22px", fontWeight: "900", color: faceMatched ? "#2e7d32" : "#c62828", marginBottom: "4px" }}>{matchScore}% Similarity</div>
 
@@ -1038,7 +1038,7 @@ function PatientRegister({ account, web3 }) {
 
             <div style={S.successWrap}>
 
-              <div style={S.successIcon}>✓</div>
+              <div style={S.successIcon}>OK</div>
 
               <h2 style={S.successTitle}>Registration Complete!</h2>
 

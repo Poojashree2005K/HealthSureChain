@@ -4,9 +4,9 @@ import ClaimContract  from "../../contracts/ClaimContract.json";
 import PolicyContract from "../../contracts/PolicyContract.json";
 import UserRegistry   from "../../contracts/UserRegistry.json";
 
-const CLAIM_CONTRACT_ADDRESS  = "0xE84B25aAeE6Bd9efeD250f2327F1Ec47ed44d40e";
-const POLICY_CONTRACT_ADDRESS = "0x888C72Bd841cc9B61d1d07A07b244dad70ACA057";
-const USER_REGISTRY_ADDRESS   = "0xfAb58c1c5B6486aBb2324270948581D4E4C8322D";
+const CLAIM_CONTRACT_ADDRESS  = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
+const POLICY_CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
+const USER_REGISTRY_ADDRESS   = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
 const PINATA_API_KEY          = "58ef12624062ff40de68";
 const PINATA_SECRET_KEY       = "e0f01efdc5f42b628feab15e89cbfa32cdc32b6320e0046b7274629ea8b06922";
 
@@ -223,18 +223,18 @@ function SubmitClaim({ account, web3 }) {
     if (submitting || uploading) return;
     setError(""); setSuccess(""); setUploadProgress(""); setSubmitting(true);
     try {
-      setUploadProgress("⏳ Checking patient eligibility...");
+      setUploadProgress("Loading Checking patient eligibility...");
       const uc = new web3.eth.Contract(UserRegistry.abi, USER_REGISTRY_ADDRESS);
       const isReg = await uc.methods.checkPatientRegistered(patientAddress).call();
       if (!isReg) throw new Error("Patient not registered!");
       const isApproved = await uc.methods.checkPatientApproved(patientAddress).call();
       if (!isApproved) throw new Error("Patient KYC not approved!");
 
-      setUploadProgress("📤 Uploading documents to IPFS...");
+      setUploadProgress("Upload Uploading documents to IPFS...");
       const docCID = await uploadToPinata();
 
       // ── Upload metadata JSON to IPFS ─────────────────────────────
-      setUploadProgress("📋 Uploading claim metadata to IPFS...");
+      setUploadProgress("List Uploading claim metadata to IPFS...");
       const metadata = {
         treatmentName:      formData.treatmentName,
         treatmentDate:      formData.treatmentDate,
@@ -285,7 +285,7 @@ function SubmitClaim({ account, web3 }) {
         console.warn("Metadata upload failed, using doc CID:", metaErr.message);
       }
 
-      setUploadProgress("⛓️ Submitting claim to blockchain...");
+      setUploadProgress("Chain️ Submitting claim to blockchain...");
       const treatmentDesc = `${formData.treatmentName}${formData.primaryDiagnosis ? " | Dx: " + formData.primaryDiagnosis : ""}${formData.attendingDoctor ? " | Dr: " + formData.attendingDoctor : ""}`;
       const cc = new web3.eth.Contract(ClaimContract.abi, CLAIM_CONTRACT_ADDRESS);
       await cc.methods.submitClaim(
@@ -298,9 +298,9 @@ function SubmitClaim({ account, web3 }) {
       ).send({ from: account });
 
       setUploadProgress("");
-      setSuccess("✅ Claim submitted successfully! The patient must confirm from their dashboard.");
+      setSuccess("OK Claim submitted successfully! The patient must confirm from their dashboard.");
       setTimeout(() => navigate("/hospital/dashboard"), 2000);
-    } catch (err) { setError("❌ Error: " + err.message); setUploadProgress(""); }
+    } catch (err) { setError("X Error: " + err.message); setUploadProgress(""); }
     setSubmitting(false); setUploading(false);
   };
 
@@ -391,7 +391,7 @@ function SubmitClaim({ account, web3 }) {
                 onClick={lookupPatient}
                 disabled={searching || !patientAddress}
               >
-                {searching ? "Searching..." : "🔍 Search"}
+                {searching ? "Searching..." : "Search Search"}
               </button>
             </div>
             {searchError && <div className="msg-error">{searchError}</div>}
@@ -406,7 +406,7 @@ function SubmitClaim({ account, web3 }) {
                 </div>
                 {policyInfo && (
                   <div className="policy-card">
-                    <div className="policy-card-title">🛡️ Active Policy</div>
+                    <div className="policy-card-title">Policy️ Active Policy</div>
                     <div className="policy-grid">
                       <div className="info-item"><span className="policy-label">Policy</span><span className="policy-value">{policyInfo.policyName}</span></div>
                       <div className="info-item"><span className="policy-label">Coverage Limit</span><span className="policy-value">{formatETH(policyInfo.coverageLimit)} ETH</span></div>
@@ -547,7 +547,7 @@ function SubmitClaim({ account, web3 }) {
                   }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.75rem", marginBottom: "1rem" }}>
                       <span style={{ fontSize: "1.5rem" }}>
-                        {verificationStatus.score >= 80 ? "✅" : verificationStatus.score >= 60 ? "⚠️" : "❌"}
+                        {verificationStatus.score >= 80 ? "OK" : verificationStatus.score >= 60 ? "!️" : "X"}
                       </span>
                       <div>
                         <div style={{ fontSize: "1rem", fontWeight: 700, color: "#1E293B" }}>
@@ -570,11 +570,11 @@ function SubmitClaim({ account, web3 }) {
                         ["chargesConsistent", "Charges Match Claim Type"],
                       ].map(([key, label]) => (
                         <div key={key} style={{ color: verificationStatus.checks[key] ? "#22C55E" : "#EF4444" }}>
-                          {verificationStatus.checks[key] ? "✅" : "❌"} {label}
+                          {verificationStatus.checks[key] ? "OK" : "X"} {label}
                         </div>
                       ))}
                       <div style={{ color: verificationStatus.checks.notHighValue ? "#22C55E" : "#FBBF24" }}>
-                        {verificationStatus.checks.notHighValue ? "✅" : "⚠️"}{" "}
+                        {verificationStatus.checks.notHighValue ? "OK" : "!️"}{" "}
                         {verificationStatus.isHighValue ? "High-Value Claim — Enhanced Review" : "Amount Within Normal Range"}
                       </div>
                     </div>
@@ -585,7 +585,7 @@ function SubmitClaim({ account, web3 }) {
                 {fraudFlags.length > 0 && (
                   <div style={{ background: "#FFF5F5", border: "2px solid #FC8181", borderRadius: 12, padding: "1.25rem 1.5rem", marginTop: "1rem" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.75rem" }}>
-                      <span style={{ fontSize: "1.2rem" }}>🚨</span>
+                      <span style={{ fontSize: "1.2rem" }}>Alert</span>
                       <span style={{ fontWeight: 700, fontSize: "0.95rem", color: "#DC2626" }}>
                         Fraud Risk Indicators Detected ({fraudFlags.length})
                       </span>
@@ -612,7 +612,7 @@ function SubmitClaim({ account, web3 }) {
                 {/* Payout Breakdown */}
                 {payoutBreakdown && (
                   <div className="payout-box">
-                    <div className="payout-title">💰 Payout Breakdown</div>
+                    <div className="payout-title">Fund Payout Breakdown</div>
                     <div className="payout-row">
                       <span className="payout-label">Claim Amount</span>
                       <span className="payout-val">{payoutBreakdown.claimAmount.toFixed(4)} ETH</span>
@@ -637,7 +637,7 @@ function SubmitClaim({ account, web3 }) {
                 )}
 
                 <button type="submit" className="submit-btn" disabled={submitting || uploading}>
-                  {submitting || uploading ? "⏳ Submitting..." : "🚀 Submit Claim"}
+                  {submitting || uploading ? "Loading Submitting..." : "Submit Submit Claim"}
                 </button>
               </div>
             </form>

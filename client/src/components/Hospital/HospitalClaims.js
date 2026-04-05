@@ -6,7 +6,7 @@ import ClaimContract from "../../contracts/ClaimContract.json";
 
 
 
-const CLAIM_CONTRACT_ADDRESS = "0xE84B25aAeE6Bd9efeD250f2327F1Ec47ed44d40e";
+const CLAIM_CONTRACT_ADDRESS = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
 
 
 
@@ -408,11 +408,20 @@ function HospitalClaims({ account, web3 }) {
 
                           {c.ipfsCID && (
 
-                            <a href={"https://gateway.pinata.cloud/ipfs/" + c.ipfsCID} target="_blank" rel="noreferrer" style={S.docLink}>
-
+                            <button style={S.docLink} onClick={async () => {
+                              const cid = c.ipfsCID;
+                              const attempts = [
+                                () => fetch(`https://gateway.pinata.cloud/ipfs/${cid}`, { headers: { "pinata_api_key": "58ef12624062ff40de68", "pinata_secret_api_key": "e0f01efdc5f42b628feab15e89cbfa32cdc32b6320e0046b7274629ea8b06922" }}),
+                                () => fetch(`https://ipfs.io/ipfs/${cid}`),
+                                () => fetch(`https://cloudflare-ipfs.com/ipfs/${cid}`),
+                              ];
+                              for (const attempt of attempts) {
+                                try { const res = await attempt(); if (!res.ok) continue; const blob = await res.blob(); if (blob.size < 100) continue; window.open(URL.createObjectURL(blob), "_blank"); return; } catch (_) { continue; }
+                              }
+                              window.open(`https://ipfs.io/ipfs/${cid}`, "_blank");
+                            }}>
                               View Docs
-
-                            </a>
+                            </button>
 
                           )}
 
@@ -478,7 +487,7 @@ function HospitalClaims({ account, web3 }) {
 
               </div>
 
-              <button style={S.closeBtn} onClick={() => setSelected(null)}>✖</button>
+              <button style={S.closeBtn} onClick={() => setSelected(null)}>X</button>
 
             </div>
 
@@ -522,21 +531,23 @@ function HospitalClaims({ account, web3 }) {
 
                 <div style={S.modalDocRow}>
 
-                  <a
-
-                    href={"https://gateway.pinata.cloud/ipfs/" + selected.ipfsCID}
-
-                    target="_blank"
-
-                    rel="noreferrer"
-
+                  <button
                     style={S.modalDocLink}
-
+                    onClick={async () => {
+                      const cid = selected.ipfsCID;
+                      const attempts = [
+                        () => fetch(`https://gateway.pinata.cloud/ipfs/${cid}`, { headers: { "pinata_api_key": "58ef12624062ff40de68", "pinata_secret_api_key": "e0f01efdc5f42b628feab15e89cbfa32cdc32b6320e0046b7274629ea8b06922" }}),
+                        () => fetch(`https://ipfs.io/ipfs/${cid}`),
+                        () => fetch(`https://cloudflare-ipfs.com/ipfs/${cid}`),
+                      ];
+                      for (const attempt of attempts) {
+                        try { const res = await attempt(); if (!res.ok) continue; const blob = await res.blob(); if (blob.size < 100) continue; window.open(URL.createObjectURL(blob), "_blank"); return; } catch (_) { continue; }
+                      }
+                      window.open(`https://ipfs.io/ipfs/${cid}`, "_blank");
+                    }}
                   >
-
                     View IPFS Documents →
-
-                  </a>
+                  </button>
 
                 </div>
 

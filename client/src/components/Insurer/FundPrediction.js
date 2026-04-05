@@ -142,7 +142,7 @@ export default function FundPrediction({ account, web3 }) {
     <div style={S.page}>
       <NavBar account={account} navigate={navigate} />
       <div style={{padding:"60px",textAlign:"center"}}>
-        <div style={{fontSize:"48px",marginBottom:"16px"}}>⚠️</div>
+        <div style={{fontSize:"48px",marginBottom:"16px"}}>!️</div>
         <h2 style={{fontSize:"20px",fontWeight:"800",color:"#060e1e",marginBottom:"8px"}}>ML API Not Running</h2>
         <p style={{color:"#7b96bb",marginBottom:"20px"}}>{error}</p>
         <code style={{display:"block",background:"#f1f5fc",border:"1px solid #dce6f5",borderRadius:"8px",padding:"12px 20px",fontSize:"13px",color:"#1549d4",marginBottom:"16px",fontFamily:"monospace"}}>py ml/api.py</code>
@@ -182,7 +182,7 @@ export default function FundPrediction({ account, web3 }) {
         {!alertDismissed && (
           <div style={{background:"#fff",border:"1px solid #dce6f5",borderRadius:"12px",padding:"20px 24px",marginBottom:"20px",display:"flex",alignItems:"center",justifyContent:"space-between",boxShadow:"0 1px 10px rgba(8,18,40,.07)",gap:"16px",flexWrap:"wrap"}}>
             <div style={{display:"flex",alignItems:"center",gap:"14px"}}>
-              <div style={{width:"44px",height:"44px",borderRadius:"10px",background:"linear-gradient(135deg,#1549d4,#5ba6f5)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"20px",flexShrink:0}}>🤖</div>
+              <div style={{width:"44px",height:"44px",borderRadius:"10px",background:"linear-gradient(135deg,#1549d4,#5ba6f5)",display:"flex",alignItems:"center",justifyContent:"center",fontSize:"20px",flexShrink:0}}>AI</div>
               <div>
                 <div style={{fontSize:"13px",fontWeight:"800",color:"#060e1e",marginBottom:"3px"}}>Recommended Deposit — {MONTHS_FULL[currentMonth]} {currentYear}</div>
                 <div style={{fontSize:"22px",fontWeight:"900",color:"#1549d4",fontFamily:"monospace",letterSpacing:"-0.5px",lineHeight:1}}>{fmt(curM.total_reserve)}</div>
@@ -193,7 +193,7 @@ export default function FundPrediction({ account, web3 }) {
             <div style={{display:"flex",gap:"8px",alignItems:"center"}}>
               <button style={{background:"#1549d4",color:"#fff",border:"none",padding:"10px 20px",borderRadius:"8px",fontSize:"13px",fontWeight:"700",cursor:"pointer",fontFamily:"inherit"}}
                 onClick={() => navigate("/insurer/fund-management")}>Deposit Now ←</button>
-              <button style={{background:"none",border:"none",color:"#9ca3af",fontSize:"18px",cursor:"pointer",padding:"4px 8px"}} onClick={() => setAlertDismissed(true)}>✕</button>
+              <button style={{background:"none",border:"none",color:"#9ca3af",fontSize:"18px",cursor:"pointer",padding:"4px 8px"}} onClick={() => setAlertDismissed(true)}>X</button>
             </div>
           </div>
         )}
@@ -201,10 +201,10 @@ export default function FundPrediction({ account, web3 }) {
         {/* SCENARIO TABS */}
         <div style={S.scenarioTabs}>
           {[
-            {n:1,icon:"📊",num:"Scenario 1",title:"Annual Reserve Plan",
+            {n:1,icon:"Chart",num:"Scenario 1",title:"Annual Reserve Plan",
              desc:`Full-year deposit plan set at the start of ${currentYear}`,
              badge:"Annual Budget Planning"},
-            {n:2,icon:"🔄",num:"Scenario 2",title:"Monthly Rebalancing",
+            {n:2,icon:"Refresh",num:"Scenario 2",title:"Monthly Rebalancing",
              desc:`Reserve updated each month based on latest claim data`,
              badge:"Monthly Rebalancing"},
           ].map(t => (
@@ -225,10 +225,10 @@ export default function FundPrediction({ account, web3 }) {
           <>
             <div style={S.kpiRow}>
               {[
-                {label:"Annual Reserve Required", val:fmtM(totalAnnual),  sub:`Full-year ${currentYear}`,  color:"#1549d4", icon:"💰"},
-                {label:"This Month Deposit",       val:fmtM(curM.total_reserve), sub:`${MONTHS_FULL[currentMonth]} ${currentYear}`, color:"#0ca870", icon:"📅"},
-                {label:"IBNR Reserve",             val:fmtM(totalIBNR),   sub:"Unreported claims buffer", color:"#e5900a", icon:"⏱️"},
-                {label:"RBNS Reserve",             val:fmtM(totalRBNS),   sub:"Unsettled claims buffer",  color:"#0891b2", icon:"📋"},
+                {label:"Annual Reserve Required", val:fmtM(totalAnnual),  sub:`Full-year ${currentYear}`,  color:"#1549d4", icon:"Fund"},
+                {label:"This Month Deposit",       val:fmtM(curM.total_reserve), sub:`${MONTHS_FULL[currentMonth]} ${currentYear}`, color:"#0ca870", icon:"Date"},
+                {label:"IBNR Reserve",             val:fmtM(totalIBNR),   sub:"Unreported claims buffer", color:"#e5900a", icon:"Timer️"},
+                {label:"RBNS Reserve",             val:fmtM(totalRBNS),   sub:"Unsettled claims buffer",  color:"#0891b2", icon:"List"},
               ].map((k,i) => (
                 <div key={i} style={S.kpi}>
                   <div style={{width:"38px",height:"38px",borderRadius:"9px",background:["#eef3ff","#eafaf3","#fff9ed","#e0f2fe"][i],display:"flex",alignItems:"center",justifyContent:"center",fontSize:"16px",marginBottom:"10px"}}>{k.icon}</div>
@@ -388,7 +388,7 @@ export default function FundPrediction({ account, web3 }) {
                                 borderRadius:"6px",fontSize:"11px",fontWeight:"700",cursor:"pointer",fontFamily:"inherit"
                               }}>Deposit Now ←</button>
                             ) : r.retrain_month < currentMonth+1 ? (
-                              <span style={{fontSize:"11px",color:"#0ca870",fontWeight:"700"}}>✓ Done</span>
+                              <span style={{fontSize:"11px",color:"#0ca870",fontWeight:"700"}}>OK Done</span>
                             ) : (
                               <span style={{fontSize:"11px",color:"#9ca3af"}}>Upcoming</span>
                             )}

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import HospitalRegistry from "../../contracts/HospitalRegistry.json";
 
-const CONTRACT_ADDRESS = "0xD379aacA4167c27038ad8579782c7D8bc60d662D";
+const CONTRACT_ADDRESS = "0xfb3c761214486e592050EECD9437840391374624";
 
 function RegisterHospital({ account, web3 }) {
   const navigate = useNavigate();

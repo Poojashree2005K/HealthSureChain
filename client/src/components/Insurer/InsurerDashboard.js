@@ -6,7 +6,7 @@ import ClaimContract from "../../contracts/ClaimContract.json";
 
 
 
-const CLAIM_CONTRACT_ADDRESS = "0xE84B25aAeE6Bd9efeD250f2327F1Ec47ed44d40e";
+const CLAIM_CONTRACT_ADDRESS = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
 
 
 
@@ -167,6 +167,20 @@ function InsurerDashboard({ account, web3 }) {
       buttonText: "View Predictions",
 
       route: "/insurer/fund-prediction",
+
+    },
+
+    {
+
+      short: "PR",
+
+      title: "Pre-Authorization Requests",
+
+      description: "Review hospital pre-auth requests before patient admission. Approve with an authorized amount or reject with a reason.",
+
+      buttonText: "Manage Pre-Auths",
+
+      route: "/insurer/pre-auths",
 
     },
 
