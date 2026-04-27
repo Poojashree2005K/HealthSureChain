@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import PolicyContract from "../../contracts/PolicyContract.json";
 
-const POLICY_CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
+const POLICY_CONTRACT_ADDRESS = "0xeB17479aF960D0907Ae71d6D2e9809D08D9B7d1B";
 
 function CheckEligibility({ web3 }) {
   const [patientAddress, setPatientAddress] = useState("");
@@ -19,7 +19,7 @@ function CheckEligibility({ web3 }) {
       const r = await contract.methods.checkEligibility(patientAddress).call();
       // r is a tuple: [eligible, policyName, coverageLimit, remainingCoverage,
       //                deductible, deductibleMet, copayPercentage,
-      //                subscriptionStatus, paymentStatus, message]
+      //                subscriptionStatus, paymentStatus, message, minAge, maxAge]
       setEligibility({
         isEligible:         r[0],
         policyName:         r[1],
@@ -31,6 +31,8 @@ function CheckEligibility({ web3 }) {
         subscriptionStatus: r[7],
         paymentStatus:      r[8],
         message:            r[9],
+        minAge:             r[10].toString(),
+        maxAge:             r[11].toString(),
       });
     } catch (err) {
       console.error(err);
@@ -144,6 +146,10 @@ function CheckEligibility({ web3 }) {
                 <div className="detail-item">
                   <div className="detail-label">Co-pay Percentage</div>
                   <div className="detail-value">{eligibility.copayPercentage}%</div>
+                </div>
+                <div className="detail-item">
+                  <div className="detail-label">Age Limit</div>
+                  <div className="detail-value">{eligibility.minAge} – {eligibility.maxAge} yrs</div>
                 </div>
                 <div className="detail-item">
                   <div className="detail-label">Subscription Status</div>

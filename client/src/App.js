@@ -34,9 +34,9 @@ import Home from "./components/Home";
 import UserRegistry     from "./contracts/UserRegistry.json";
 import HospitalRegistry from "./contracts/HospitalRegistry.json";
 
-const USER_REGISTRY_ADDRESS     = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
-const HOSPITAL_REGISTRY_ADDRESS = "0xfb3c761214486e592050EECD9437840391374624";
-const INSURER_ADDRESS           = "0xa003158186fB4ebC91291E1BaEBa0219ECCe1aD5";
+const USER_REGISTRY_ADDRESS     = "0x270999293C10Ccc449F6C8077B28CE02A7b1793C";
+const HOSPITAL_REGISTRY_ADDRESS = "0x60C17C73E78F3d7e0D4a71B569a2a7D3ACD49f29";
+const INSURER_ADDRESS           = "0x57Db8B46291baA51684B386339eC7CFEc00Eb876";
 
 function App() {
   const [web3, setWeb3]       = useState(null);

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import ClaimContract from "../../contracts/ClaimContract.json";
 
-const CLAIM_CONTRACT_ADDRESS = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
+const CLAIM_CONTRACT_ADDRESS = "0x37757ebD5D651c27003548dd19dfA48DA288042D";
 
 const STATUS_COLORS = {
   Requested: { bg:"#fff8e1", color:"#e65100", border:"#ffe082" },

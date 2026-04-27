@@ -15,6 +15,8 @@ contract PolicyContract {
         string  excluded;
         uint256 deductible;
         uint256 copayPercentage;
+        uint256 minAge;
+        uint256 maxAge;
     }
 
     struct Policy {
@@ -30,6 +32,8 @@ contract PolicyContract {
         uint256 timestamp;
         uint256 deductible;
         uint256 copayPercentage;
+        uint256 minAge;
+        uint256 maxAge;
     }
 
     struct Subscription {
@@ -86,6 +90,7 @@ contract PolicyContract {
 
     function createPolicy(PolicyInput memory input) public onlyInsurer {
         require(input.copayPercentage <= 100, "Copay must be 0-100%");
+        require(input.minAge <= input.maxAge, "minAge must be <= maxAge");
         policyCount++;
         policies[policyCount] = Policy({
             policyId:        policyCount,
@@ -99,16 +104,20 @@ contract PolicyContract {
             status:          "Active",
             timestamp:       block.timestamp,
             deductible:      input.deductible,
-            copayPercentage: input.copayPercentage
+            copayPercentage: input.copayPercentage,
+            minAge:          input.minAge,
+            maxAge:          input.maxAge
         });
         allPolicyIds.push(policyCount);
         emit PolicyCreated(policyCount, input.policyName);
     }
 
-    function subscribePolicy(uint256 policyId) public payable {
+    function subscribePolicy(uint256 policyId, uint256 patientAge) public payable {
         require(!hasSubscription[msg.sender], "Already subscribed!");
         require(policyId > 0 && policyId <= policyCount, "Invalid policy!");
         Policy memory p = policies[policyId];
+        require(patientAge >= p.minAge && patientAge <= p.maxAge,
+            string(abi.encodePacked("Age not eligible. Policy requires age ", _uint2str(p.minAge), "-", _uint2str(p.maxAge))));
         require(msg.value == p.premiumAmount, "Incorrect premium amount!");
         payable(insurer).transfer(msg.value);
         uint256 start       = block.timestamp;
@@ -242,11 +251,13 @@ contract PolicyContract {
         uint256 copayPercentage,
         string memory subscriptionStatus,
         string memory paymentStatus,
-        string memory message
+        string memory message,
+        uint256 minAge,
+        uint256 maxAge
     ) {
         if (!hasSubscription[patient]) {
             return (false, "", 0, 0, 0, false, 0, "No Subscription", "N/A",
-                "Patient does not have an active insurance policy");
+                "Patient does not have an active insurance policy", 0, 0);
         }
         Subscription memory sub = subscriptions[patient];
         Policy memory policy    = policies[sub.policyId];
@@ -254,21 +265,25 @@ contract PolicyContract {
         if (keccak256(bytes(sub.subscriptionStatus)) != keccak256(bytes("Active"))) {
             return (false, sub.policyName, policy.coverageLimit, 0, policy.deductible, false,
                 policy.copayPercentage, sub.subscriptionStatus, sub.paymentStatus,
-                string(abi.encodePacked("Policy is ", sub.subscriptionStatus, ". Please contact insurer.")));
+                string(abi.encodePacked("Policy is ", sub.subscriptionStatus, ". Please contact insurer.")),
+                policy.minAge, policy.maxAge);
         }
         if (keccak256(bytes(sub.paymentStatus)) == keccak256(bytes("Overdue"))) {
             return (false, sub.policyName, policy.coverageLimit, policy.coverageLimit,
                 policy.deductible, false, policy.copayPercentage, sub.subscriptionStatus,
-                sub.paymentStatus, "Payment is overdue. Please pay premium to restore coverage.");
+                sub.paymentStatus, "Payment is overdue. Please pay premium to restore coverage.",
+                policy.minAge, policy.maxAge);
         }
         if (block.timestamp > sub.endDate) {
             return (false, sub.policyName, policy.coverageLimit, 0, policy.deductible, false,
                 policy.copayPercentage, "Expired", sub.paymentStatus,
-                "Policy has expired. Please renew to continue coverage.");
+                "Policy has expired. Please renew to continue coverage.",
+                policy.minAge, policy.maxAge);
         }
         return (true, sub.policyName, policy.coverageLimit, policy.coverageLimit,
             policy.deductible, false, policy.copayPercentage, sub.subscriptionStatus,
-            sub.paymentStatus, "Patient is eligible for coverage. Treatment can proceed.");
+            sub.paymentStatus, "Patient is eligible for coverage. Treatment can proceed.",
+            policy.minAge, policy.maxAge);
     }
 
     function isEligible(address patient) public view returns (bool) {
@@ -279,6 +294,19 @@ contract PolicyContract {
             keccak256(bytes(sub.paymentStatus))      != keccak256(bytes("Overdue")) &&
             block.timestamp <= sub.endDate
         );
+    }
+
+    // ================================
+    // INTERNAL HELPERS
+    // ================================
+
+    function _uint2str(uint256 v) internal pure returns (string memory) {
+        if (v == 0) return "0";
+        uint256 temp = v; uint256 digits;
+        while (temp != 0) { digits++; temp /= 10; }
+        bytes memory buf = new bytes(digits);
+        while (v != 0) { digits--; buf[digits] = bytes1(uint8(48 + v % 10)); v /= 10; }
+        return string(buf);
     }
 
     // ================================

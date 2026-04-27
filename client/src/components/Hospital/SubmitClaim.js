@@ -4,9 +4,9 @@ import ClaimContract  from "../../contracts/ClaimContract.json";
 import PolicyContract from "../../contracts/PolicyContract.json";
 import UserRegistry   from "../../contracts/UserRegistry.json";
 
-const CLAIM_CONTRACT_ADDRESS  = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
-const POLICY_CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
-const USER_REGISTRY_ADDRESS   = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
+const CLAIM_CONTRACT_ADDRESS  = "0x37757ebD5D651c27003548dd19dfA48DA288042D";
+const POLICY_CONTRACT_ADDRESS = "0xeB17479aF960D0907Ae71d6D2e9809D08D9B7d1B";
+const USER_REGISTRY_ADDRESS   = "0x270999293C10Ccc449F6C8077B28CE02A7b1793C";
 const PINATA_API_KEY          = "58ef12624062ff40de68";
 const PINATA_SECRET_KEY       = "e0f01efdc5f42b628feab15e89cbfa32cdc32b6320e0046b7274629ea8b06922";
 

@@ -3,8 +3,8 @@ import { useNavigate } from "react-router-dom";
 import HospitalRegistry from "../../contracts/HospitalRegistry.json";
 import ClaimContract    from "../../contracts/ClaimContract.json";
 
-const CONTRACT_ADDRESS       = "0xfb3c761214486e592050EECD9437840391374624";
-const CLAIM_CONTRACT_ADDRESS = "0xeB819c468455fcC4c219F3f55b71C28385eD6C76";
+const CONTRACT_ADDRESS       = "0x60C17C73E78F3d7e0D4a71B569a2a7D3ACD49f29";
+const CLAIM_CONTRACT_ADDRESS = "0x37757ebD5D651c27003548dd19dfA48DA288042D";
 
 function HospitalDashboard({ account, web3 }) {
   const navigate = useNavigate();

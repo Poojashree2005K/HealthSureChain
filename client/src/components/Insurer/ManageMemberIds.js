@@ -6,7 +6,7 @@ import UserRegistry from "../../contracts/UserRegistry.json";
 
 
 
-const USER_REGISTRY_ADDRESS = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
+const USER_REGISTRY_ADDRESS = "0x270999293C10Ccc449F6C8077B28CE02A7b1793C";
 
 const PINATA_API_KEY    = "58ef12624062ff40de68";
 

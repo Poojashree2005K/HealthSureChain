@@ -8,9 +8,9 @@ import UserRegistry from "../../contracts/UserRegistry.json";
 
 
 
-const POLICY_CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
+const POLICY_CONTRACT_ADDRESS = "0xeB17479aF960D0907Ae71d6D2e9809D08D9B7d1B";
 
-const USER_REGISTRY_ADDRESS   = "0xf17ad0e77ec2a32AA3Ccae9AADdCEb6763F1e38B";
+const USER_REGISTRY_ADDRESS   = "0x270999293C10Ccc449F6C8077B28CE02A7b1793C";
 
 
 
@@ -92,9 +92,28 @@ function SubscribePolicy({ account, web3 }) {
 
     try {
 
+      const userContract   = new web3.eth.Contract(UserRegistry.abi, USER_REGISTRY_ADDRESS);
+
+      const patient        = await userContract.methods.getPatient(account).call();
+
+      const dobParts       = patient.dob.split("-");
+
+      const birthYear      = parseInt(dobParts[0]);
+
+      const birthMonth     = parseInt(dobParts[1]);
+
+      const birthDay       = parseInt(dobParts[2]);
+
+      const today          = new Date();
+
+      let age              = today.getFullYear() - birthYear;
+
+      if (today.getMonth() + 1 < birthMonth ||
+         (today.getMonth() + 1 === birthMonth && today.getDate() < birthDay)) age--;
+
       const policyContract = new web3.eth.Contract(PolicyContract.abi, POLICY_CONTRACT_ADDRESS);
 
-      await policyContract.methods.subscribePolicy(policy.policyId).send({ from: account, value: policy.premiumAmount });
+      await policyContract.methods.subscribePolicy(policy.policyId, age).send({ from: account, value: policy.premiumAmount });
 
       setSuccess("Successfully subscribed to " + policy.policyName + "! Redirecting...");
 
@@ -401,6 +420,8 @@ function SubscribePolicy({ account, web3 }) {
                   <DetailRow label="Validity"       value={policy.validityPeriod.toString() + " Year(s)"} />
 
                   <DetailRow label="Waiting Period" value={"N/A"} />
+
+                  <DetailRow label="Age Limit"      value={policy.minAge.toString() + " – " + policy.maxAge.toString() + " yrs"} />
 
                   <DetailRow label="Covered"        value={policy.covered} green />
 

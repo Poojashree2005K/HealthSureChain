@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import PolicyContract from "../../contracts/PolicyContract.json";
 
-const CONTRACT_ADDRESS = "0x6f7225B3a7c8C9065958fAB34Fe26A465489D581";
+const CONTRACT_ADDRESS = "0xeB17479aF960D0907Ae71d6D2e9809D08D9B7d1B";
 
 function CreatePolicy({ account, web3 }) {
   const navigate = useNavigate();
@@ -16,6 +16,7 @@ function CreatePolicy({ account, web3 }) {
     policyName:"", coverageLimit:"", premiumAmount:"",
     validityPeriod:"", copayPercent:"", deductible:"",
     waitingPeriod:"", ipfsCID:"", covered:"", excluded:"",
+    minAge:"", maxAge:"",
   });
 
   useEffect(() => { if (web3 && account) loadPolicies(); }, [web3, account]);
@@ -48,9 +49,11 @@ function CreatePolicy({ account, web3 }) {
         excluded:        formData.excluded,
         deductible:      web3.utils.toWei(formData.deductible, "ether"),
         copayPercentage: parseInt(formData.copayPercent),
+        minAge:          parseInt(formData.minAge),
+        maxAge:          parseInt(formData.maxAge),
       }).send({ from: account });
       setSuccess("Policy created successfully.");
-      setFormData({ policyName:"", coverageLimit:"", premiumAmount:"", validityPeriod:"", copayPercent:"", deductible:"", waitingPeriod:"", ipfsCID:"", covered:"", excluded:"" });
+      setFormData({ policyName:"", coverageLimit:"", premiumAmount:"", validityPeriod:"", copayPercent:"", deductible:"", waitingPeriod:"", ipfsCID:"", covered:"", excluded:"", minAge:"", maxAge:"" });
       setShowForm(false);
       loadPolicies();
     } catch (err) { setError("Error: " + err.message); }
@@ -311,6 +314,14 @@ function CreatePolicy({ account, web3 }) {
                     <input className="cp-input" type="number" name="waitingPeriod" placeholder="e.g. 30" min="0" max="365" step="1" value={formData.waitingPeriod} onChange={handleChange} required />
                   </div>
                   <div className="cp-form-group">
+                    <label className="cp-label">Min Age <span className="cp-hint">(minimum eligible age)</span></label>
+                    <input className="cp-input" type="number" name="minAge" placeholder="e.g. 18" min="0" max="120" step="1" value={formData.minAge} onChange={handleChange} required />
+                  </div>
+                  <div className="cp-form-group">
+                    <label className="cp-label">Max Age <span className="cp-hint">(maximum eligible age)</span></label>
+                    <input className="cp-input" type="number" name="maxAge" placeholder="e.g. 65" min="0" max="120" step="1" value={formData.maxAge} onChange={handleChange} required />
+                  </div>
+                  <div className="cp-form-group">
                     <label className="cp-label">IPFS CID <span className="cp-hint">(optional)</span></label>
                     <input className="cp-input" type="text" name="ipfsCID" placeholder="e.g. QmXyz123..." value={formData.ipfsCID} onChange={handleChange} />
                   </div>
@@ -349,7 +360,7 @@ function CreatePolicy({ account, web3 }) {
                 <table className="cp-table">
                   <thead>
                     <tr>
-                      {["ID","Policy Name","Coverage","Premium","Validity","Co-pay %","Deductible","Covered","Excluded","Status"].map((h) => (
+                      {["ID","Policy Name","Coverage","Premium","Validity","Co-pay %","Deductible","Age Range","Covered","Excluded","Status"].map((h) => (
                         <th key={h} className="cp-th">{h}</th>
                       ))}
                     </tr>
@@ -364,6 +375,7 @@ function CreatePolicy({ account, web3 }) {
                         <td className="cp-td">{p.validityPeriod.toString()} Yr</td>
                         <td className="cp-td accent">{p.copayPercentage.toString()}%</td>
                         <td className="cp-td">{web3.utils.fromWei(p.deductible.toString(), "ether")} ETH</td>
+                        <td className="cp-td">{p.minAge.toString()}–{p.maxAge.toString()} yrs</td>
                         <td className="cp-td wrap">{p.covered}</td>
                         <td className="cp-td wrap">{p.excluded}</td>
                         <td className="cp-td">
